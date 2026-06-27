@@ -8,11 +8,12 @@ import { useTheme } from "@/src/contexts/ThemeContext";
 import { api } from "@/src/lib/api";
 import { Input, GradientButton, ScreenHeader } from "@/src/components/ui";
 import { spacing } from "@/src/lib/theme";
+import { t } from "@/src/lib/i18n";
 
 const ICONS = ["smartphone", "two-wheeler", "laptop-mac", "flight", "school", "home", "card-giftcard", "savings"];
 
 export default function AddGoal() {
-  const { colors } = useTheme();
+  const { colors, language } = useTheme();
   const router = useRouter();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
@@ -23,7 +24,7 @@ export default function AddGoal() {
 
   const save = async () => {
     setErr(null);
-    if (!name.trim() || !parseFloat(target)) { setErr("Enter name and target amount"); return; }
+    if (!name.trim() || !parseFloat(target)) { setErr(t("enter_name_target", language)); return; }
     setLoading(true);
     try {
       await api("/goals", {
@@ -41,13 +42,13 @@ export default function AddGoal() {
 
   return (
     <SafeAreaView edges={["top", "bottom"]} style={{ flex: 1, backgroundColor: colors.bg }}>
-      <ScreenHeader title="New Goal" back onBack={() => router.back()} />
+      <ScreenHeader title={t("new_goal", language)} back onBack={() => router.back()} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ padding: spacing.lg, gap: 14 }}>
-          <Input testID="goal-name" icon="flag" placeholder="Goal name (e.g. New iPhone)" value={name} onChangeText={setName} />
-          <Input testID="goal-target" icon="emoji-events" placeholder="Target amount ₹" keyboardType="numeric" value={target} onChangeText={setTarget} />
-          <Input testID="goal-current" icon="savings" placeholder="Current saved ₹ (optional)" keyboardType="numeric" value={current} onChangeText={setCurrent} />
-          <Text style={{ color: colors.textMuted, fontSize: 12 }}>Pick an icon</Text>
+          <Input testID="goal-name" icon="flag" placeholder={t("goal_name_ph", language)} value={name} onChangeText={setName} />
+          <Input testID="goal-target" icon="emoji-events" placeholder={t("target_amount_ph", language)} keyboardType="numeric" value={target} onChangeText={setTarget} />
+          <Input testID="goal-current" icon="savings" placeholder={t("current_saved_ph", language)} keyboardType="numeric" value={current} onChangeText={setCurrent} />
+          <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t("pick_icon", language)}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
             {ICONS.map((ic) => (
               <TouchableOpacity
@@ -66,7 +67,7 @@ export default function AddGoal() {
             ))}
           </ScrollView>
           {err ? <Text style={{ color: colors.danger, fontSize: 13 }}>{err}</Text> : null}
-          <GradientButton testID="save-goal-button" label="Create goal" onPress={save} loading={loading} icon="check" />
+          <GradientButton testID="save-goal-button" label={t("create_goal", language)} onPress={save} loading={loading} icon="check" />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

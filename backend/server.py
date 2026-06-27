@@ -919,18 +919,118 @@ async def delete_goal(goal_id: str, authorization: Optional[str] = Header(None))
 
 
 # ---------------------------------------------------------------------------
-# AI Insights (Hindi funny tone)
+# AI Insights (multilingual)
 # ---------------------------------------------------------------------------
-HINDI_FALLBACK_INSIGHTS = [
-    "Is month abhi tak kharcha thik hai 💰 keep going!",
-    "Swiggy / Zomato pe nazar rakho 🍔😅",
-    "Fuel kharcha balance me hai 🚗",
-    "Shopping ka mood hai, budget yaad rakhna 🛍️",
-    "Savings rocket mode me hai 🚀",
-]
+LANG_NAME = {
+    "en": "English",
+    "hi": "Hinglish (Hindi + English in Roman script)",
+    "mr": "Marathi (in Roman script)",
+    "gu": "Gujarati (in Roman script)",
+    "ta": "Tamil (in Roman script)",
+    "te": "Telugu (in Roman script)",
+    "ml": "Malayalam (in Roman script)",
+    "bn": "Bengali (in Roman script)",
+    "pa": "Punjabi (in Roman script)",
+    "ur": "Urdu (in Roman script)",
+    "or": "Odia (in Roman script)",
+}
+
+FALLBACK_INSIGHTS = {
+    "en": [
+        "Your spending is on track this month 💰 keep going!",
+        "Watch Swiggy / Zomato — small orders add up 🍔😅",
+        "Fuel cost is balanced 🚗",
+        "Shopping urge? Stick to your budget 🛍️",
+        "Your savings are in rocket mode 🚀",
+    ],
+    "hi": [
+        "Is month abhi tak kharcha thik hai 💰 keep going!",
+        "Swiggy / Zomato pe nazar rakho 🍔😅",
+        "Fuel kharcha balance me hai 🚗",
+        "Shopping ka mood hai, budget yaad rakhna 🛍️",
+        "Savings rocket mode me hai 🚀",
+    ],
+    "mr": [
+        "Ya mahinyat kharch theek aahe 💰 chalu thev!",
+        "Swiggy / Zomato var lakshya theva 🍔😅",
+        "Indhan kharch sanyamit aahe 🚗",
+        "Shopping cha mood aahe, budget visaru naka 🛍️",
+        "Bachat rocket mode madhe aahe 🚀",
+    ],
+    "gu": [
+        "Aa mahine kharch saru chhe 💰 chalu rakho!",
+        "Swiggy / Zomato par dhyaan rakho 🍔😅",
+        "Petrol kharch santulit chhe 🚗",
+        "Shopping no mood? Budget yaad raakho 🛍️",
+        "Bachat rocket mode maan chhe 🚀",
+    ],
+    "ta": [
+        "Indha maatham selavu sariyaaga ulladhu 💰 thodaravum!",
+        "Swiggy / Zomato vil kavanam vaikkavum 🍔😅",
+        "Petrol selavu samaththu ulladhu 🚗",
+        "Shopping mood? Budget ai nyaayam vaikka 🛍️",
+        "Semippu rocket mode-il ulladhu 🚀",
+    ],
+    "te": [
+        "Ee nelaa karchu baagunnadhi 💰 munduku saagandi!",
+        "Swiggy / Zomato meedha kannu vesi undandi 🍔😅",
+        "Petrol karchu balance lo undi 🚗",
+        "Shopping mood? Budget gurthu pettukondi 🛍️",
+        "Pondhulu rocket mode lo unnaayi 🚀",
+    ],
+    "ml": [
+        "Ee maasam chelavu nallaayittund 💰 thudarukuka!",
+        "Swiggy / Zomato yil shradhayikkuka 🍔😅",
+        "Petrol chelavu santhulanam und 🚗",
+        "Shopping mood? Budget orma vekkuka 🛍️",
+        "Sambadhyam rocket mode-il und 🚀",
+    ],
+    "bn": [
+        "Ei mash khoroch thik ache 💰 chaliye jao!",
+        "Swiggy / Zomato e nojor rakho 🍔😅",
+        "Tel-er khoroch balance ache 🚗",
+        "Shopping er mood? Budget mone rakho 🛍️",
+        "Sonchoy rocket mode-e 🚀",
+    ],
+    "pa": [
+        "Es maheene kharch theek hai 💰 chalde raho!",
+        "Swiggy / Zomato te nazar rakho 🍔😅",
+        "Petrol kharch balance vich hai 🚗",
+        "Shopping da mood? Budget yaad rakho 🛍️",
+        "Bachat rocket mode vich hai 🚀",
+    ],
+    "ur": [
+        "Is mahine kharch theek hai 💰 jaari rakhein!",
+        "Swiggy / Zomato par nazar rakhein 🍔😅",
+        "Petrol kharch balanced hai 🚗",
+        "Shopping ka mood? Budget yaad rakhein 🛍️",
+        "Bachat rocket mode mein hai 🚀",
+    ],
+    "or": [
+        "E maasare kharcha thik aache 💰 jari rakhantu!",
+        "Swiggy / Zomato re dhyana rakhantu 🍔😅",
+        "Petrol kharcha balance re aache 🚗",
+        "Shopping mood? Budget mane rakhantu 🛍️",
+        "Sanchaya rocket mode re aache 🚀",
+    ],
+}
+
+WEEKLY_TIPS = {
+    "en": ["Try a no-spend day this week", "Cook one meal at home instead of ordering", "Move ₹500 to savings before spending"],
+    "hi": ["Is hafte ek no-spend day try karo", "Order ki jagah ek meal ghar pe banao", "Kharch se pehle ₹500 savings me daalo"],
+    "mr": ["Ya athavdyat ek no-spend divas thavava", "Order chya badli ek jevan ghari banva", "Kharch karnyaapurvi ₹500 bachatit taka"],
+    "gu": ["Aa athvaadiye ek no-spend divas try karo", "Order ne badle ek meal ghare banavo", "Kharch karyaa pehla ₹500 bachat maan daalo"],
+    "ta": ["Indha vaaram oru no-spend naal try seyyavum", "Order seyyaadhu oru unav veetil samaikkavum", "Selavu seyyum mun ₹500 semippil sera"],
+    "te": ["Ee vaaram oka no-spend roju try cheyyandi", "Order ki badulu oka bhojanam intlo ne tayaru cheyyandi", "Karchu mundu ₹500 pondhulu lo pettandi"],
+    "ml": ["Ee aazhcha oru no-spend divasam pareekshikkuka", "Order ennathinu binnam oru bhakshanam veetil undaakkuka", "Chelavinu munpu ₹500 sambadhyam-il vekkuka"],
+    "bn": ["Ei saptaho ek no-spend din try koro", "Order er bodole ek bela bari te ranna koro", "Khoroch er aage ₹500 sonchoy e rakho"],
+    "pa": ["Es hafte ik no-spend din try karo", "Order di jagah ik vaari ghar te khaana banao", "Kharch ton pehlan ₹500 bachat vich paao"],
+    "ur": ["Is hafte ek no-spend din try karein", "Order ke badle ek meal ghar par banayein", "Kharch se pehle ₹500 bachat mein daalein"],
+    "or": ["E saptahare ekati no-spend dina chesta karantu", "Order badle ekati khaadya gharare tayar karantu", "Kharcha purvaru ₹500 sanchayare rakhantu"],
+}
 
 
-async def _generate_insights(user_id: str) -> List[str]:
+async def _generate_insights(user_id: str, lang: str = "en") -> List[str]:
     now = now_utc()
     start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     cat_agg = await db.transactions.aggregate([
@@ -946,57 +1046,58 @@ async def _generate_insights(user_id: str) -> List[str]:
     income = income_agg[0]["total"] if income_agg else 0
     top_cats = ", ".join(f"{c['_id']}: ₹{int(c['total'])}" for c in cat_agg[:5])
     if not cat_agg:
-        return ["Abhi koi transaction nahi mila — pehla kharcha add karo aur magic dekho ✨"]
+        return [FALLBACK_INSIGHTS.get(lang, FALLBACK_INSIGHTS["en"])[0]]
+    lang_descr = LANG_NAME.get(lang, "English")
     try:
         from emergentintegrations.llm.chat import LlmChat, UserMessage
         chat = LlmChat(
             api_key=EMERGENT_LLM_KEY,
-            session_id=f"insights-{user_id}-{now.strftime('%Y%m%d')}",
+            session_id=f"insights-{user_id}-{lang}-{now.strftime('%Y%m%d')}",
             system_message=(
-                "You are Fynora, a witty Indian financial buddy. Speak in casual Hinglish (Hindi + English mix in Roman script). "
+                f"You are Fynora, a witty Indian financial buddy. Speak ONLY in {lang_descr}. "
                 "Tone: friendly, mildly funny, supportive — NEVER robotic. Use 1-2 emojis per line. Use Indian Rupees with ₹ symbol. "
-                "Each insight is 1 short sentence (max 18 words). Return EXACTLY 5 insights, one per line, no numbering, no bullets."
+                "Each insight is 1 short sentence (max 18 words). Return EXACTLY 5 insights, one per line, no numbering, no bullets. "
+                "Do NOT mix English words unless the target language naturally uses them."
             ),
         ).with_model("anthropic", "claude-sonnet-4-5-20250929")
         prompt = (
             f"This month: income ₹{int(income)}, expenses ₹{int(expenses)}. "
             f"Top categories: {top_cats}. "
-            "Give 5 Hinglish insights, witty, friendly, like a desi friend."
+            f"Give 5 witty, friendly insights in {lang_descr}."
         )
         resp = await chat.send_message(UserMessage(text=prompt))
         lines = [ln.strip("-•*0123456789. ").strip() for ln in (resp or "").splitlines() if ln.strip()]
         lines = [ln for ln in lines if len(ln) > 10][:5]
         if not lines:
-            return HINDI_FALLBACK_INSIGHTS
+            return FALLBACK_INSIGHTS.get(lang, FALLBACK_INSIGHTS["en"])
         return lines
     except Exception as e:
         logger.warning(f"Claude insights failed: {e}")
-        return HINDI_FALLBACK_INSIGHTS
+        return FALLBACK_INSIGHTS.get(lang, FALLBACK_INSIGHTS["en"])
 
 
 @api.get("/insights")
-async def insights(authorization: Optional[str] = Header(None)):
+async def insights(lang: str = "en", authorization: Optional[str] = Header(None)):
     user = await get_user_from_token(authorization)
-    # cache 6 hours
-    cached = await db.insights_cache.find_one({"user_id": user["user_id"]}, {"_id": 0})
+    cached = await db.insights_cache.find_one({"user_id": user["user_id"], "lang": lang}, {"_id": 0})
     if cached and ensure_aware(cached["created_at"]) > now_utc() - timedelta(hours=6):
         return {"insights": cached["insights"]}
-    lines = await _generate_insights(user["user_id"])
+    lines = await _generate_insights(user["user_id"], lang)
     await db.insights_cache.update_one(
-        {"user_id": user["user_id"]},
-        {"$set": {"user_id": user["user_id"], "insights": lines, "created_at": now_utc()}},
+        {"user_id": user["user_id"], "lang": lang},
+        {"$set": {"user_id": user["user_id"], "lang": lang, "insights": lines, "created_at": now_utc()}},
         upsert=True,
     )
     return {"insights": lines}
 
 
 @api.post("/insights/refresh")
-async def refresh_insights(authorization: Optional[str] = Header(None)):
+async def refresh_insights(lang: str = "en", authorization: Optional[str] = Header(None)):
     user = await get_user_from_token(authorization)
-    lines = await _generate_insights(user["user_id"])
+    lines = await _generate_insights(user["user_id"], lang)
     await db.insights_cache.update_one(
-        {"user_id": user["user_id"]},
-        {"$set": {"user_id": user["user_id"], "insights": lines, "created_at": now_utc()}},
+        {"user_id": user["user_id"], "lang": lang},
+        {"$set": {"user_id": user["user_id"], "lang": lang, "insights": lines, "created_at": now_utc()}},
         upsert=True,
     )
     return {"insights": lines}
@@ -1006,7 +1107,7 @@ async def refresh_insights(authorization: Optional[str] = Header(None)):
 # Weekly report
 # ---------------------------------------------------------------------------
 @api.get("/report/weekly")
-async def weekly_report(authorization: Optional[str] = Header(None)):
+async def weekly_report(lang: str = "en", authorization: Optional[str] = Header(None)):
     user = await get_user_from_token(authorization)
     now = now_utc()
     start = now - timedelta(days=7)
@@ -1026,11 +1127,7 @@ async def weekly_report(authorization: Optional[str] = Header(None)):
     sorted_cats = sorted(cats.items(), key=lambda x: x[1], reverse=True)
     highest = sorted_cats[0] if sorted_cats else None
     lowest = sorted_cats[-1] if sorted_cats else None
-    tips = [
-        "Try a no-spend day this week 💪",
-        "Cook one meal at home instead of ordering 🍳",
-        "Move ₹500 to savings before spending 💰",
-    ]
+    tips = WEEKLY_TIPS.get(lang, WEEKLY_TIPS["en"])
     return {
         "period": {"start": start.isoformat(), "end": now.isoformat()},
         "income": income,

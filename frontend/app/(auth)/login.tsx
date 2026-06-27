@@ -35,7 +35,7 @@ export default function Login() {
       await login(email.trim(), password, remember);
       router.replace("/(tabs)" as any);
     } catch (e: any) {
-      setError(e.message || "Login failed");
+      setError(e.message || t("login_failed", language));
     } finally {
       setLoading(false);
     }
@@ -48,7 +48,7 @@ export default function Login() {
       await loginWithGoogle();
       router.replace("/(tabs)" as any);
     } catch (e: any) {
-      setError(e.message || "Google sign-in failed");
+      setError(e.message || t("google_failed", language));
     } finally {
       setGLoading(false);
     }
@@ -124,17 +124,17 @@ export default function Login() {
             <GradientButton testID="login-submit-button" label={t("login", language)} onPress={submit} loading={loading} />
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginVertical: 8 }}>
               <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-              <Text style={{ color: colors.textMuted, fontSize: 11 }}>OR</Text>
+              <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t("or_divider", language)}</Text>
               <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
             </View>
             <GhostButton
               testID="google-login-button"
               icon="g-translate"
-              label={gLoading ? "Connecting…" : t("continue_google", language)}
+              label={gLoading ? t("connecting", language) : t("continue_google", language)}
               onPress={google}
             />
             <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 18, gap: 6 }}>
-              <Text style={{ color: colors.textMuted, fontSize: 13 }}>New to Fynora?</Text>
+              <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t("new_to_fynora", language)}</Text>
               <TouchableOpacity testID="goto-signup-link" onPress={() => router.push("/(auth)/signup" as any)}>
                 <Text style={{ color: colors.primary, fontWeight: "700", fontSize: 13 }}>{t("signup", language)}</Text>
               </TouchableOpacity>

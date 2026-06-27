@@ -24,11 +24,11 @@ export default function Signup() {
   const submit = async () => {
     setError(null);
     if (password.length < 6) {
-      setError("Password must be at least 6 characters");
+      setError(t("pw_min_6", language));
       return;
     }
     if (password !== confirm) {
-      setError("Passwords don't match");
+      setError(t("pw_mismatch", language));
       return;
     }
     setLoading(true);
@@ -36,7 +36,7 @@ export default function Signup() {
       await signup(name.trim(), email.trim(), password, true);
       router.replace("/(tabs)" as any);
     } catch (e: any) {
-      setError(e.message || "Signup failed");
+      setError(e.message || t("signup_failed", language));
     } finally {
       setLoading(false);
     }
@@ -85,7 +85,7 @@ export default function Signup() {
           <GradientButton testID="signup-submit-button" label={t("signup", language)} onPress={submit} loading={loading} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginVertical: 8 }}>
             <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
-            <Text style={{ color: colors.textMuted, fontSize: 11 }}>OR</Text>
+            <Text style={{ color: colors.textMuted, fontSize: 11 }}>{t("or_divider", language)}</Text>
             <View style={{ flex: 1, height: 1, backgroundColor: colors.border }} />
           </View>
           <GhostButton
@@ -102,7 +102,7 @@ export default function Signup() {
             }}
           />
           <View style={{ flexDirection: "row", justifyContent: "center", marginTop: 12, gap: 6 }}>
-            <Text style={{ color: colors.textMuted, fontSize: 13 }}>Already have an account?</Text>
+            <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t("already_have_account", language)}</Text>
             <TouchableOpacity testID="goto-login-link" onPress={() => router.replace("/(auth)/login" as any)}>
               <Text style={{ color: colors.primary, fontWeight: "700", fontSize: 13 }}>{t("login", language)}</Text>
             </TouchableOpacity>

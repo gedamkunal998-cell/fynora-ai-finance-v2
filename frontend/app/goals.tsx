@@ -9,9 +9,10 @@ import { api } from "@/src/lib/api";
 import { Card, EmptyState, ScreenHeader, GradientButton } from "@/src/components/ui";
 import { formatINR } from "@/src/lib/format";
 import { spacing } from "@/src/lib/theme";
+import { t } from "@/src/lib/i18n";
 
 export default function Goals() {
-  const { colors } = useTheme();
+  const { colors, language } = useTheme();
   const router = useRouter();
   const [items, setItems] = useState<any[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -31,16 +32,12 @@ export default function Goals() {
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScreenHeader
-        title="Savings Goals"
-        subtitle={`${items.length} active goals`}
+        title={t("savings_goals_title", language)}
+        subtitle={t("active_goals_count", language, { count: items.length })}
         back
         onBack={() => router.back()}
         right={
-          <TouchableOpacity
-            testID="add-goal-btn"
-            onPress={() => router.push("/add-goal" as any)}
-            style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}
-          >
+          <TouchableOpacity testID="add-goal-btn" onPress={() => router.push("/add-goal" as any)} style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" }}>
             <MaterialIcons name="add" size={22} color="#000" />
           </TouchableOpacity>
         }
@@ -51,8 +48,8 @@ export default function Goals() {
       >
         {!items.length ? (
           <>
-            <EmptyState icon="flag" title="No goals yet" message="Set savings goals like a new phone, bike, or vacation." />
-            <GradientButton label="Create first goal" onPress={() => router.push("/add-goal" as any)} />
+            <EmptyState icon="flag" title={t("no_goals_yet", language)} message={t("no_goals_hint", language)} />
+            <GradientButton label={t("create_first_goal", language)} onPress={() => router.push("/add-goal" as any)} />
           </>
         ) : (
           items.map((g) => (
@@ -63,7 +60,9 @@ export default function Goals() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: colors.text, fontWeight: "700", fontSize: 15 }}>{g.name}</Text>
-                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>{formatINR(g.current_amount)} of {formatINR(g.target_amount)}</Text>
+                  <Text style={{ color: colors.textMuted, fontSize: 11 }}>
+                    {t("goal_progress_of", language, { current: formatINR(g.current_amount), target: formatINR(g.target_amount) })}
+                  </Text>
                 </View>
                 <Text style={{ color: colors.primary, fontWeight: "800" }}>{Math.round(g.progress)}%</Text>
               </View>

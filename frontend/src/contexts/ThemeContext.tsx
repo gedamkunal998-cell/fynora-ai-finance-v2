@@ -3,7 +3,7 @@ import { useColorScheme } from "react-native";
 
 import { storage } from "@/src/utils/storage";
 import { palette, Palette, ThemeMode } from "@/src/lib/theme";
-import { Language } from "@/src/lib/i18n";
+import { Language, SUPPORTED_LANGUAGES } from "@/src/lib/i18n";
 
 type ThemeState = {
   mode: ThemeMode;
@@ -16,6 +16,12 @@ type ThemeState = {
 
 const ThemeContext = createContext<ThemeState | undefined>(undefined);
 
+const ALL_LANG_CODES = SUPPORTED_LANGUAGES.map((l) => l.code);
+
+function isLanguage(v: string): v is Language {
+  return (ALL_LANG_CODES as string[]).includes(v);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const system = useColorScheme();
   const [mode, setModeState] = useState<ThemeMode>("dark");
@@ -24,10 +30,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       const m = (await storage.getItem<string>("fynora_theme", "")) as ThemeMode | "";
-      const l = (await storage.getItem<string>("fynora_lang", "")) as Language | "";
+      const l = await storage.getItem<string>("fynora_lang", "");
       if (m === "dark" || m === "light") setModeState(m);
       else setModeState(system === "light" ? "light" : "dark");
-      if (l === "en" || l === "hi" || l === "mr") setLangState(l);
+      if (l && isLanguage(l)) setLangState(l);
     })();
   }, [system]);
 

@@ -9,7 +9,7 @@ import { useAuth } from "@/src/contexts/AuthContext";
 import { api } from "@/src/lib/api";
 import { Card, ScreenHeader, GradientCard, FynoraLogo } from "@/src/components/ui";
 import { gradients, spacing } from "@/src/lib/theme";
-import { t } from "@/src/lib/i18n";
+import { t, SUPPORTED_LANGUAGES } from "@/src/lib/i18n";
 
 export default function Profile() {
   const { colors, mode, toggleMode, language, setLanguage } = useTheme();
@@ -34,6 +34,15 @@ export default function Profile() {
     router.replace("/(auth)/login" as any);
   };
 
+  const cycleLanguage = () => {
+    const idx = SUPPORTED_LANGUAGES.findIndex((l) => l.code === language);
+    const next = SUPPORTED_LANGUAGES[(idx + 1) % SUPPORTED_LANGUAGES.length];
+    setLanguage(next.code);
+    api("/settings", { method: "PATCH", body: JSON.stringify({ language: next.code }) }).catch(() => {});
+  };
+
+  const currentLang = SUPPORTED_LANGUAGES.find((l) => l.code === language)?.native || "English";
+
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.bg }}>
       <ScreenHeader title={t("profile", language)} />
@@ -48,16 +57,16 @@ export default function Profile() {
               </View>
             )}
             <View style={{ flex: 1 }}>
-              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 18 }}>{user?.name || "Fynora User"}</Text>
+              <Text style={{ color: "#fff", fontWeight: "800", fontSize: 18 }}>{user?.name || t("fynora_user", language)}</Text>
               <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13 }}>{user?.email}</Text>
-              <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 2 }}>via {user?.provider || "email"}</Text>
+              <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 11, marginTop: 2 }}>{t("via_label", language)} {user?.provider || "email"}</Text>
             </View>
           </View>
         </GradientCard>
 
         <View style={{ flexDirection: "row", gap: 10 }}>
-          <Mini label="Badges" value={String(counts.badges)} icon="emoji-events" />
-          <Mini label="Goals" value={String(counts.goals)} icon="flag" />
+          <Mini label={t("badges_label", language)} value={String(counts.badges)} icon="emoji-events" />
+          <Mini label={t("goals_label", language)} value={String(counts.goals)} icon="flag" />
         </View>
 
         <Card>
@@ -71,14 +80,9 @@ export default function Profile() {
         </Card>
 
         <Card>
-          <Item icon="dark-mode" label={`${t("theme", language)}: ${mode === "dark" ? "Dark" : "Light"}`} onPress={toggleMode} testID="toggle-theme" />
+          <Item icon="dark-mode" label={`${t("theme", language)}: ${mode === "dark" ? t("theme_dark", language) : t("theme_light", language)}`} onPress={toggleMode} testID="toggle-theme" />
           <Divider />
-          <Item
-            icon="language"
-            label={`${t("language", language)}: ${language === "en" ? "English" : language === "hi" ? "हिन्दी" : "मराठी"}`}
-            onPress={() => setLanguage(language === "en" ? "hi" : language === "hi" ? "mr" : "en")}
-            testID="toggle-language"
-          />
+          <Item icon="language" label={`${t("language", language)}: ${currentLang}`} onPress={cycleLanguage} testID="toggle-language" />
           <Divider />
           <Item icon="file-download" label={t("export", language)} onPress={() => router.push("/export" as any)} testID="profile-export" />
           <Divider />
@@ -90,7 +94,7 @@ export default function Profile() {
           <Divider />
           <Item icon="logout" label={t("logout", language)} onPress={out} testID="logout-button" danger />
         </Card>
-        <Text style={{ color: colors.textMuted, textAlign: "center", fontSize: 11, marginTop: 6 }}>Fynora v1.0.0 · Made with 💚 in India</Text>
+        <Text style={{ color: colors.textMuted, textAlign: "center", fontSize: 11, marginTop: 6 }}>{t("app_signature", language)}</Text>
       </ScrollView>
     </SafeAreaView>
   );

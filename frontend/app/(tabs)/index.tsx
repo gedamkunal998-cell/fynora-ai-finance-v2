@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, RefreshControl, TouchableOpacity, Dimensions } from "react-native";
+import { View, Text, ScrollView, RefreshControl, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter, useFocusEffect } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 
@@ -9,8 +8,8 @@ import { useTheme } from "@/src/contexts/ThemeContext";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { api } from "@/src/lib/api";
 import { formatINR, relativeDay } from "@/src/lib/format";
-import { t } from "@/src/lib/i18n";
-import { Card, CategoryIcon, FynoraLogo, GradientCard, ScreenHeader } from "@/src/components/ui";
+import { t, tCat } from "@/src/lib/i18n";
+import { Card, CategoryIcon, FynoraLogo, GradientCard } from "@/src/components/ui";
 import { GaugeChart, DonutChart } from "@/src/components/charts";
 import { gradients, spacing } from "@/src/lib/theme";
 
@@ -25,6 +24,13 @@ type Dash = {
   month: string;
 };
 
+const RATING_KEY: Record<string, string> = {
+  Excellent: "excellent",
+  Good: "good",
+  Average: "average",
+  "Needs Improvement": "needs_improvement",
+};
+
 export default function Dashboard() {
   const { colors, language } = useTheme();
   const { user } = useAuth();
@@ -37,16 +43,13 @@ export default function Dashboard() {
     try {
       const [d, s] = await Promise.all([api<Dash>("/dashboard"), api<any>("/streak")]);
       setData(d); setStreak(s);
-    } catch (e) {
-      // ignore
-    }
+    } catch {}
   }, []);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
   useEffect(() => { load(); }, [load]);
 
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
-  const w = Dimensions.get("window").width;
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: colors.bg }}>
@@ -58,15 +61,16 @@ export default function Dashboard() {
         <View style={{ flexDirection: "row", alignItems: "center", padding: spacing.lg, gap: 12 }}>
           <FynoraLogo size={36} />
           <View style={{ flex: 1 }}>
-            <Text style={{ color: colors.textMuted, fontSize: 12 }}>Namaste 🙏</Text>
-            <Text style={{ color: colors.text, fontWeight: "700", fontSize: 16 }}>{user?.name?.split(" ")[0] || "Friend"}</Text>
+            <Text style={{ color: colors.textMuted, fontSize: 12 }}>{t("namaste", language)} 🙏</Text>
+            <Text style={{ color: colors.text, fontWeight: "700", fontSize: 16 }}>
+              {user?.name?.split(" ")[0] || t("friend", language)}
+            </Text>
           </View>
           <TouchableOpacity testID="open-settings" onPress={() => router.push("/settings" as any)} style={{ padding: 8 }}>
             <MaterialIcons name="settings" size={22} color={colors.text} />
           </TouchableOpacity>
         </View>
 
-        {/* Score card */}
         <View style={{ paddingHorizontal: spacing.lg }}>
           <GradientCard colors={gradients.secondary as any} style={{ padding: 18 }} testID="score-card">
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
@@ -74,7 +78,7 @@ export default function Dashboard() {
                 <Text style={{ color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{data?.month || t("this_month", language)}</Text>
                 <Text style={{ color: "#fff", fontWeight: "800", fontSize: 22 }}>{t("spending_score", language)}</Text>
                 <Text style={{ color: "#fff", fontWeight: "700", fontSize: 14, marginTop: 4 }}>
-                  {data?.rating || "—"}
+                  {data?.rating ? t(RATING_KEY[data.rating] || "good", language) : "—"}
                 </Text>
               </View>
               <View>
@@ -84,23 +88,14 @@ export default function Dashboard() {
           </GradientCard>
         </View>
 
-        {/* Income / Expense / Savings */}
         <View style={{ padding: spacing.lg, gap: spacing.sm }}>
           <View style={{ flexDirection: "row", gap: 10 }}>
             <StatCard label={t("income", language)} value={data?.income || 0} icon="trending-up" color="#00D09C" testID="stat-income" />
             <StatCard label={t("expenses", language)} value={data?.expenses || 0} icon="trending-down" color="#EF4444" testID="stat-expenses" />
           </View>
-          <StatCard
-            label={t("savings", language)}
-            value={data?.savings || 0}
-            icon="savings"
-            color="#6366F1"
-            full
-            testID="stat-savings"
-          />
+          <StatCard label={t("savings", language)} value={data?.savings || 0} icon="savings" color="#6366F1" full testID="stat-savings" />
         </View>
 
-        {/* Streak */}
         <View style={{ paddingHorizontal: spacing.lg }}>
           <Card testID="streak-card">
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -108,10 +103,11 @@ export default function Dashboard() {
                 <MaterialIcons name="local-fire-department" size={26} color="#F97316" />
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: colors.text, fontWeight: "700", fontSize: 15 }}>No Spend Streak</Text>
+                <Text style={{ color: colors.text, fontWeight: "700", fontSize: 15 }}>{t("no_spend_streak", language)}</Text>
                 <Text style={{ color: colors.textMuted, fontSize: 12 }}>
-                  Current: <Text style={{ color: colors.text, fontWeight: "700" }}>{streak?.current_streak ?? 0} days</Text> · Best:{" "}
-                  <Text style={{ color: colors.text, fontWeight: "700" }}>{streak?.best_streak ?? 0} days</Text>
+                  {t("current_label", language)}:{" "}
+                  <Text style={{ color: colors.text, fontWeight: "700" }}>{streak?.current_streak ?? 0} {t("days_unit", language)}</Text> · {t("best_label", language)}:{" "}
+                  <Text style={{ color: colors.text, fontWeight: "700" }}>{streak?.best_streak ?? 0} {t("days_unit", language)}</Text>
                 </Text>
               </View>
               <MaterialIcons name="chevron-right" size={22} color={colors.textMuted} />
@@ -119,39 +115,37 @@ export default function Dashboard() {
           </Card>
         </View>
 
-        {/* Quick actions */}
         <View style={{ padding: spacing.lg, flexDirection: "row", gap: 10, flexWrap: "wrap" }}>
-          <QuickAction icon="add-circle" label="Add" onPress={() => router.push("/add-transaction" as any)} testID="quick-add" />
-          <QuickAction icon="sms" label="Scan SMS" onPress={() => router.push("/scan-sms" as any)} testID="quick-sms" />
-          <QuickAction icon="flag" label="Goals" onPress={() => router.push("/goals" as any)} testID="quick-goals" />
-          <QuickAction icon="calendar-today" label="Calendar" onPress={() => router.push("/calendar" as any)} testID="quick-calendar" />
-          <QuickAction icon="emoji-events" label="Badges" onPress={() => router.push("/achievements" as any)} testID="quick-achievements" />
-          <QuickAction icon="storefront" label="Merchants" onPress={() => router.push("/merchants" as any)} testID="quick-merchants" />
+          <QuickAction icon="add-circle" label={t("qa_add", language)} onPress={() => router.push("/add-transaction" as any)} testID="quick-add" />
+          <QuickAction icon="sms" label={t("qa_scan_sms", language)} onPress={() => router.push("/scan-sms" as any)} testID="quick-sms" />
+          <QuickAction icon="flag" label={t("qa_goals", language)} onPress={() => router.push("/goals" as any)} testID="quick-goals" />
+          <QuickAction icon="calendar-today" label={t("qa_calendar", language)} onPress={() => router.push("/calendar" as any)} testID="quick-calendar" />
+          <QuickAction icon="emoji-events" label={t("qa_badges", language)} onPress={() => router.push("/achievements" as any)} testID="quick-achievements" />
+          <QuickAction icon="storefront" label={t("qa_merchants", language)} onPress={() => router.push("/merchants" as any)} testID="quick-merchants" />
         </View>
 
-        {/* Category breakdown */}
         {data?.categories?.length ? (
           <View style={{ paddingHorizontal: spacing.lg, marginBottom: 16 }}>
             <Card testID="categories-card">
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <Text style={{ color: colors.text, fontWeight: "700", fontSize: 15 }}>Where it went</Text>
+                <Text style={{ color: colors.text, fontWeight: "700", fontSize: 15 }}>{t("where_it_went", language)}</Text>
                 <TouchableOpacity onPress={() => router.push("/(tabs)/budgets" as any)}>
-                  <Text style={{ color: colors.primary, fontSize: 12, fontWeight: "600" }}>Manage budgets</Text>
+                  <Text style={{ color: colors.primary, fontSize: 12, fontWeight: "600" }}>{t("manage_budgets", language)}</Text>
                 </TouchableOpacity>
               </View>
               <View style={{ flexDirection: "row", gap: 18, alignItems: "center" }}>
                 <DonutChart
-                  data={data.categories.slice(0, 6).map((c) => ({ label: c.category, value: c.amount }))}
+                  data={data.categories.slice(0, 6).map((c) => ({ label: tCat(c.category, language), value: c.amount }))}
                   size={140}
                   thickness={20}
                   centerLabel={formatINR(data.expenses, true)}
-                  centerSub="Total"
+                  centerSub={t("total_label", language)}
                 />
                 <View style={{ flex: 1, gap: 6 }}>
                   {data.categories.slice(0, 5).map((c) => (
                     <View key={c.category} style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                       <CategoryIcon category={c.category} size={26} />
-                      <Text style={{ color: colors.text, flex: 1, fontSize: 12 }} numberOfLines={1}>{c.category}</Text>
+                      <Text style={{ color: colors.text, flex: 1, fontSize: 12 }} numberOfLines={1}>{tCat(c.category, language)}</Text>
                       <Text style={{ color: colors.textMuted, fontSize: 12 }}>{formatINR(c.amount, true)}</Text>
                     </View>
                   ))}
@@ -161,7 +155,6 @@ export default function Dashboard() {
           </View>
         ) : null}
 
-        {/* Recent transactions */}
         <View style={{ paddingHorizontal: spacing.lg }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <Text style={{ color: colors.text, fontWeight: "700", fontSize: 15 }}>{t("recent", language)}</Text>
@@ -175,31 +168,20 @@ export default function Dashboard() {
                 <View style={{ flexDirection: "row", alignItems: "center", padding: 14, gap: 12 }}>
                   <CategoryIcon category={tx.category} />
                   <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.text, fontWeight: "600", fontSize: 14 }} numberOfLines={1}>
-                      {tx.merchant}
-                    </Text>
+                    <Text style={{ color: colors.text, fontWeight: "600", fontSize: 14 }} numberOfLines={1}>{tx.merchant}</Text>
                     <Text style={{ color: colors.textMuted, fontSize: 11 }}>
-                      {tx.category} · {relativeDay(tx.date)}
+                      {tCat(tx.category, language)} · {relativeDay(tx.date, language)}
                     </Text>
                   </View>
-                  <Text
-                    style={{
-                      color: tx.type === "credit" ? colors.success : colors.danger,
-                      fontWeight: "700",
-                      fontSize: 14,
-                    }}
-                  >
-                    {tx.type === "credit" ? "+" : "-"}
-                    {formatINR(tx.amount)}
+                  <Text style={{ color: tx.type === "credit" ? colors.success : colors.danger, fontWeight: "700", fontSize: 14 }}>
+                    {tx.type === "credit" ? "+" : "-"}{formatINR(tx.amount)}
                   </Text>
                 </View>
               </Card>
             ))}
             {!data?.recent?.length ? (
               <Card>
-                <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-                  No transactions yet. Tap Add to log your first one, or import SMS from the Scan SMS card.
-                </Text>
+                <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t("no_txn_dashboard_hint", language)}</Text>
               </Card>
             ) : null}
           </View>
@@ -209,9 +191,7 @@ export default function Dashboard() {
   );
 }
 
-function StatCard({
-  label, value, icon, color, full, testID,
-}: { label: string; value: number; icon: string; color: string; full?: boolean; testID?: string }) {
+function StatCard({ label, value, icon, color, full, testID }: { label: string; value: number; icon: string; color: string; full?: boolean; testID?: string }) {
   const { colors } = useTheme();
   return (
     <View testID={testID} style={{ flex: full ? undefined : 1, width: full ? "100%" : undefined, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 18, padding: 14 }}>

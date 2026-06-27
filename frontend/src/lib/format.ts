@@ -1,5 +1,6 @@
 // Currency + date formatters.
 import dayjs from "dayjs";
+import { Language, tDay } from "@/src/lib/i18n";
 
 export function formatINR(n: number, compact = false): string {
   if (Number.isNaN(n) || n === undefined || n === null) return "₹0";
@@ -21,11 +22,9 @@ export function formatDateShort(iso: string | Date): string {
   return dayjs(iso).format("DD MMM");
 }
 
-export function relativeDay(iso: string | Date): string {
+export function relativeDay(iso: string | Date, lang: Language = "en"): string {
   const d = dayjs(iso);
   const diff = dayjs().diff(d, "day");
-  if (diff === 0) return "Today";
-  if (diff === 1) return "Yesterday";
-  if (diff < 7) return `${diff}d ago`;
+  if (diff < 7 && diff >= 0) return tDay(diff, lang);
   return d.format("DD MMM");
 }

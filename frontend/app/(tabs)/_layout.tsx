@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Platform, View } from "react-native";
+import { Platform } from "react-native";
 import { Tabs, useRouter } from "expo-router";
 import { MaterialIcons } from "@expo/vector-icons";
 import * as Notifications from "expo-notifications";
@@ -7,8 +7,9 @@ import * as Notifications from "expo-notifications";
 import { useTheme } from "@/src/contexts/ThemeContext";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { api } from "@/src/lib/api";
+import { t } from "@/src/lib/i18n";
 
-async function registerForPush(userId: string) {
+async function registerForPush(_userId: string) {
   if (Platform.OS === "web") return;
   try {
     const { status } = await Notifications.requestPermissionsAsync();
@@ -24,7 +25,7 @@ async function registerForPush(userId: string) {
 }
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
+  const { colors, language } = useTheme();
   const { user, loading } = useAuth();
   const router = useRouter();
 
@@ -38,6 +39,7 @@ export default function TabsLayout() {
 
   return (
     <Tabs
+      key={language}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
@@ -55,7 +57,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: "Home",
+          title: t("tab_home", language),
           tabBarIcon: ({ color, size }) => <MaterialIcons name="home" size={size} color={color} />,
           tabBarButtonTestID: "tab-home",
         }}
@@ -63,7 +65,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="transactions"
         options={{
-          title: "Txns",
+          title: t("tab_txns", language),
           tabBarIcon: ({ color, size }) => <MaterialIcons name="swap-horiz" size={size} color={color} />,
           tabBarButtonTestID: "tab-transactions",
         }}
@@ -71,7 +73,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="budgets"
         options={{
-          title: "Budgets",
+          title: t("tab_budgets", language),
           tabBarIcon: ({ color, size }) => <MaterialIcons name="pie-chart" size={size} color={color} />,
           tabBarButtonTestID: "tab-budgets",
         }}
@@ -79,7 +81,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="insights"
         options={{
-          title: "Insights",
+          title: t("tab_insights", language),
           tabBarIcon: ({ color, size }) => <MaterialIcons name="auto-awesome" size={size} color={color} />,
           tabBarButtonTestID: "tab-insights",
         }}
@@ -87,7 +89,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
+          title: t("tab_profile", language),
           tabBarIcon: ({ color, size }) => <MaterialIcons name="person" size={size} color={color} />,
           tabBarButtonTestID: "tab-profile",
         }}
